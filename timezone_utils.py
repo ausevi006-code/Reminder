@@ -1,25 +1,16 @@
-from datetime import datetime
-try:
-    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-except ImportError:
-    from backports.zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+"""Timezone parsing helpers, including the legacy MSK shortcut."""
+from dateutil.tz import gettz
+
+ALIASES = {
+    'MSK': 'Europe/Moscow',
+    'UTC+3': 'Europe/Moscow',
+    'UTC+03': 'Europe/Moscow',
+    'UTC': 'UTC',
+}
 
 
-def resolve_timezone(value: str):
-    """Resolve IANA timezone names and common MSK aliases."""
-    if not value:
-        return ZoneInfo('UTC')
-    normalized = value.strip()
-    aliases = {'MSK': 'Europe/Moscow', 'UTC+3': 'Europe/Moscow', 'UTC+03': 'Europe/Moscow'}
-    normalized = aliases.get(normalized.upper(), normalized)
-    try:
-        return ZoneInfo(normalized)
-    except (ZoneInfoNotFoundError, Exception):
+def resolve_timezone(name: str):
+    if not name or not name.strip():
         return None
-
-
-def get_local_now(timezone_name: str) -> datetime:
-    tz = resolve_timezone(timezone_name)
-    if tz is None:
-        tz = ZoneInfo('UTC')
-    return datetime.now(tz)
+    normalized = ALIASES.get(name.strip().upper(), name.strip())
+    return gettz(normalized)
