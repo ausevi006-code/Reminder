@@ -1,0 +1,3 @@
+schema fixes:
+  work_hours CHECK should include <=24
+  create index no changes
